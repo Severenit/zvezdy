@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090a21"><title>Звёзды одобряют · Гороскоп по желанию</title>
+<link rel="canonical" href="https://severenit.github.io/zvezdy/">
 <meta name="description" content="Напиши одну смешную привычку друга. Звёзды превратят её в личный гороскоп.">
 <meta property="og:title" content="Я тут спросил у звёзд про тебя…">
 <meta property="og:description" content="Погадай на друга по одной привычке и отправь ему карточку.">
-<link rel="stylesheet" href="style.css?v=3"></head>
+<link rel="stylesheet" href="style.css"></head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
 <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0C13.3 9 15 10.7 24 12C15 13.3 13.3 15 12 24C10.7 15 9 13.3 0 12C9 10.7 10.7 9 12 0"/></symbol>
@@ -31,7 +32,7 @@
 <div id="friendBox" hidden><label for="friend">Имя на карточке · по желанию</label><input id="friend" maxlength="24" placeholder="Например, Саша" autocomplete="off"></div>
 <div class="qtitle"><label for="question">Что тебя волнует?</label><button type="button" class="galleryLink" id="browse" aria-haspopup="dialog"><span class="fan" aria-hidden="true"></span><span id="chosenTopic">24 сюжета</span></button></div>
 <div class="question"><textarea id="question" maxlength="280" placeholder="Купил абонемент в зал. Третий месяц хожу мимо. Что дальше?" rows="3"></textarea><button type="button" id="random" title="Случайный вопрос" aria-label="Случайный вопрос"><svg><use href="#dice"/></svg></button></div>
-<label class="ai"><input type="checkbox" id="ai" checked> <span>Придумать с DeepSeek <small>Вопрос уйдёт в ИИ. Не пиши имена и контакты.</small></span></label>
+<label class="ai"><input type="checkbox" id="ai" checked> <span>Персональный прогноз <small>Вопрос отправим ИИ. Не указывай имена и контакты.</small></span></label>
 <button id="go" type="submit" class="gold"><svg><use href="#spark"/></svg>Получить прогноз</button>
 </form>
 </section>
@@ -46,5 +47,5 @@
 </div>
 <dialog id="loading" aria-label="Готовим прогноз"><p id="status" role="status">✦ Сверяемся со звёздами…</p><button class="link" id="cancel">Отменить</button></dialog>
 <dialog id="modal" aria-labelledby="heading"><div class="top"><h3 id="heading"></h3><button aria-label="Закрыть" id="closeBtn"><svg><use href="#x"/></svg></button></div><div id="body"></div></dialog>
-<script src="oracle.js?v=3"></script><script src="app.js?v=3"></script>
+<script src="oracle.js"></script><script src="app.js"></script>
 </body></html>

@@ -1,6 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id), modal=$('modal'),box=$('body'),key='stars-v1'
 let forFriend=location.hash==='#friend',sign=9,mode=0,current=null,archived=false,saved=[]
+if(location.search)history.replaceState(history.state,'',location.pathname+location.hash)
 try{saved=JSON.parse(localStorage.getItem(key)||'[]').slice(0,25)}catch{}
 const samples=scenes.map(s=>s[1])
 const habits=[
@@ -96,12 +97,16 @@ $('sign').onclick=()=>picker(true);$('tone').onclick=()=>picker(false)
 $('random').onclick=()=>{fixed=null;$('question').value=pick(forFriend?habits:samples,$('question').value);reflect();$('question').focus()}
 $('about').onclick=$('about2').onclick=()=>{
  show('Как это работает?')
- for(const t of ['Выбери свой знак или знак друга. Напиши что-нибудь узнаваемое, например «Каждый год обещает не покупать новую ёлку. Их уже пять». Или выбери один из 24 сюжетов.','С включённым DeepSeek через сервер на Vercel уходят текст вопроса, знак, настроение, режим для друга и выбранный сюжет. Имя из отдельного поля добавляется на устройстве. Детали вопроса могут попасть в ответ. Проверь карточку перед отправкой.','Без DeepSeek или при сбое выбираем прогноз из готовых шуток по ключевым словам. На устройстве хранятся последние 25 ответов с именами. Удалить их можно в разделе «Мои прогнозы».'])box.append(el('p',t))
+ for(const t of ['Выбери свой знак или знак друга. Напиши что-нибудь узнаваемое, например «Каждый год обещает не покупать новую ёлку. Их уже пять». Или выбери один из 24 сюжетов.','Для персонального прогноза мы передаём ИИ вопрос, знак, настроение, режим и выбранный сюжет. Имя из отдельного поля добавляется на устройстве. Детали вопроса могут попасть в ответ. Проверь карточку перед отправкой.','Если отключить персональный прогноз или связь прервётся, звёзды выберут шутку из колоды по словам в вопросе. На устройстве хранятся последние 25 ответов с именами. Удалить их можно в разделе «Мои прогнозы».'])box.append(el('p',t))
  box.append(btn('Всё понятно','gold',()=>modal.close()));openModal()
 }
 function persist(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{}}
 function title(r){return r.name||signs[r.sign]}
 function stamp(r){return [r.date,r.name?signs[r.sign]:'',modes[r.mode]].filter(Boolean).join('   ·   ')}
+function fallbackText(reason){
+ const message=reason==='day'?'Лимит персональных прогнозов на сегодня исчерпан.':reason==='minute'?'Дай звёздам минуту.':'Персональный прогноз пока недоступен.'
+ return message+' Вот прогноз из колоды.'
+}
 function display(r,old=false){
  current=r;archived=old
  document.body.classList.add('readingNow')
@@ -109,7 +114,7 @@ function display(r,old=false){
  $('retopic').textContent='✦  '+scenes[i][0]+'  ✦'
  $('retopic').title='Сменить сюжет'
  $('retopic').disabled=old
- $('origin').textContent=r.ai?'✦ Персональный прогноз · DeepSeek':(r.fallback||'✦ Прогноз из колоды')
+ $('origin').textContent=r.ai?'✦ Персональный прогноз':(r.fallback?fallbackText(r.reason):'✦ Прогноз из колоды')
  $('origin').className=r.fallback?'fallback':''
  $('nextFriend').textContent=r.forFriend?'Ещё одному другу':'Погадать на друга'
  $('move').hidden=!r.step;$('step').textContent=r.step||''
@@ -153,7 +158,8 @@ async function generate(){
   if(!Number.isInteger(scene)||!scenes[scene]||![a,b,c,step].every(t=>typeof t==='string'&&t.trim()))throw Error('offline')
   Object.assign(r,{scene,a,b,c,step,ai:true})
  }catch(err){
-  r.fallback=(err.message==='day'?'Лимит ИИ на сегодня исчерпан.':err.message==='minute'?'Дай звёздам минуту.':'DeepSeek сейчас недоступен.')+' Вот прогноз из колоды.'
+  r.reason=['day','minute'].includes(err.message)?err.message:'offline'
+  r.fallback=true
  }finally{
   clearTimeout(timer);clearTimeout(late)
   if(pending===controller){pending=null;$('loading').close();display(r)}
