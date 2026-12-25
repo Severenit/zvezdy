@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090a21"><title>Звёзды одобряют · Гороскоп по желанию</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0C13.3 9 15 10.7 24 12C15 13.3 13.3 15 12 24C10.7 15 9 13.3 0 12C9 10.7 10.7 9 12 0"/></symbol>
+<symbol id="time" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.2 7M3 5v6h6M12 7v5l3 2"/></symbol>
+<symbol id="dice" viewBox="0 0 24 24"><g transform="rotate(13 12 12)"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path stroke-width="2.8" d="M8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1"/></g></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M9 5Q10 13 17 14Q10 15 9 23Q8 15 1 14Q8 13 9 5ZM18 1Q18.5 5.5 23 6Q18.5 6.5 18 11Q17.5 6.5 13 6Q17.5 5.5 18 1Z"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+<symbol id="picture" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m3 18 5-4 4 3 4-5 5 5"/></symbol>
+</defs></svg>
+<img id="sky" src="night.webp" alt="" fetchpriority="high">
+<div class="veil"></div>
+<div class="page">
+<header>
+<button id="brand" aria-label="Звёзды одобряют, на главную"><svg viewBox="0 0 48 48" class="sun" aria-hidden="true"><g id="rays"></g><circle cx="24" cy="24" r="14"/><path d="M11 24Q24 10 37 24Q24 38 11 24Z"/><circle cx="24" cy="24" r="5" fill="currentColor"/><circle cx="26" cy="22" r="1.5" fill="#14162e"/></svg>Звёзды одобряют</button>
+<nav><button id="about">Как это работает?</button><button id="historyBtn" class="pill"><svg><use href="#time"/></svg>Мои прогнозы</button></nav>
+</header>
+<main>
+<section id="home">
+<h1>Гороскоп<br><em>по желанию</em><svg><use href="#star"/></svg></h1>
+<p class="intro">Скажи, во что ты хочешь верить. Звёзды подыграют.</p>
+<form id="ask">
+<div class="row"><div><label for="sign">Знак зодиака</label><button type="button" class="field" id="sign" aria-haspopup="dialog"></button></div><div><label for="tone">Настроение</label><button type="button" class="field" id="tone" aria-haspopup="dialog"></button></div></div>
+<div id="friendBox" hidden><label for="friend">Как зовут друга?</label><input id="friend" maxlength="24" placeholder="Например, Саша" autocomplete="off"></div>
+<label for="question">Что тебя волнует?</label>
+<div class="question"><textarea id="question" maxlength="280" placeholder="Я опять придумал стартап. Это знак?" rows="3"></textarea><button type="button" id="random" title="Случайный вопрос" aria-label="Случайный вопрос"><svg><use href="#dice"/></svg></button></div>
+<button type="submit" class="gold"><svg><use href="#spark"/></svg>Получить прогноз</button>
+</form>
+</section>
+<section id="result" hidden aria-live="polite">
+<div id="stamp"></div><h2 id="who"></h2><article id="text"></article>
+<button class="gold" id="again"><svg><use href="#spark"/></svg>Погадать ещё</button>
+<div class="actions"><button id="flip" class="pill">А теперь без пиздежа</button><button id="pictureBtn" class="pill"><svg><use href="#picture"/></svg>Карточка</button></div>
+<button id="edit" class="link">Изменить вопрос</button>
+</section>
+</main>
+<footer><span><svg><use href="#star"/></svg> Шуточный гороскоп</span><button id="about2">Как это работает?</button></footer>
+</div>
+<dialog id="modal" aria-labelledby="heading"><div class="top"><h3 id="heading"></h3><button aria-label="Закрыть" id="closeBtn"><svg><use href="#x"/></svg></button></div><div id="body"></div></dialog>
+<script src="oracle.js"></script><script src="app.js"></script>
+</body></html>
