@@ -28,21 +28,23 @@ function suggest(value){
  field.focus({preventScroll:true})
  field.setSelectionRange(value.length,value.length)
 }
-const zodiac=i=>String.fromCodePoint(0x2648+i)+'︎'
 function el(tag,txt='',cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=txt;return e}
 function btn(txt,cls,fn){let b=el('button',txt,cls);b.type='button';b.onclick=fn;return b}
 function glyph(g){let s=el('span',g,'glyph');s.ariaHidden='true';return s}
 function icon(){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.innerHTML='<use href="#down"/>';return svg}
 for(let i=0;i<28;i++)$('rays').innerHTML+='<path transform="rotate('+i*360/28+' 24 24)" d="M24 8V'+(i%2?4:1)+'"/>'
-const packs=['hustle','hearts','life','desires','fate','winter']
-const artURL=i=>'art/'+packs[Math.floor(i/4)]+'.webp'
-const artIndex=r=>scenes[r.scene]?r.scene:16
+const packs=["fortune","affection","haven","wishes","turning","solstice","zodiac-spring","zodiac-summer","zodiac-winter"]
+const artURL=(i,mini=false)=>'art/'+packs[Math.floor(i/4)]+(mini?'-mini':'')+'.webp'
+const artIndex=r=>r.edition||r.bySign?24+r.sign:scenes[r.scene]?r.scene:16
+const artLabel=i=>i>=24?signs[i-24]:scenes[i][0]
 let fixed=null
 function art(i,cls='mini'){
  const e=el('span','',cls)
- e.style.backgroundImage='url("'+artURL(i)+'")'
- e.style.backgroundPosition=(i%2?'99%':'1%')+' '+(i%4>1?'99%':'1%')
- e.ariaHidden='true'
+ const preview='url("'+artURL(i,true)+'")'
+ e.style.backgroundImage=cls==='engraving'?'url("'+artURL(i)+'"),'+preview:preview
+ e.style.backgroundPosition=(i%2?'99.5%':'0.5%')+' '+(i%4>1?'99.5%':'0.5%')
+ if(cls==='engraving'){e.setAttribute('role','img');e.setAttribute('aria-label',artLabel(i))}
+ else e.ariaHidden='true'
  return e
 }
 function reflect(){
@@ -75,7 +77,7 @@ $('browse').onclick=$('retopic').onclick=browse
 $('question').oninput=()=>{fixed=null;reflect()}
 function update(){
  reflect()
- $('sign').replaceChildren(glyph(zodiac(sign)),el('span',signs[sign]),icon())
+ $('sign').replaceChildren(art(24+sign),el('span',signs[sign]),icon())
  $('tone').replaceChildren(glyph(glyphs[mode]),el('span',modes[mode]),icon())
  $('friendBox').hidden=!forFriend
  $('self').setAttribute('aria-pressed',String(!forFriend))
@@ -99,7 +101,8 @@ function picker(z){
  ;(z?signs:modes.slice(0,6)).forEach((s,i)=>{
  let b=btn('','choice'+(i===(z?sign:mode)?' chosen':''),()=>{if(z)sign=i;else mode=i;update();modal.close()})
  let label=el('span',s);label.append(el('small',z?dates[i]:hints[i]))
- b.append(glyph(z?zodiac(i):glyphs[i]),label);box.append(b)
+ b.setAttribute('aria-pressed',String(i===(z?sign:mode)))
+ b.append(z?art(24+i):glyph(glyphs[i]),label);box.append(b)
  })
  openModal()
 }
@@ -119,7 +122,7 @@ $('sign').onclick=()=>picker(true);$('tone').onclick=()=>picker(false)
 $('random').onclick=()=>{fixed=null;$('question').value=pick(forFriend?habits:samples,$('question').value);reflect();$('question').focus()}
 $('about').onclick=$('about2').onclick=()=>{
  show('Как это работает?')
- for(const t of ['Выбери свой знак или знак друга. Напиши что-нибудь узнаваемое, например «Каждый год обещает не покупать новую ёлку. Их уже пять». Или выбери один из 24 сюжетов.','Для персонального прогноза мы передаём ИИ вопрос, знак, настроение, режим и выбранный сюжет. Имя из отдельного поля добавляется на устройстве. Детали вопроса могут попасть в ответ. Проверь карточку перед отправкой.','Если отключить персональный прогноз или связь прервётся, ты увидишь готовую историю по теме вопроса. В колоде от трёх до девяти историй на тему. Знак и настроение влияют только на персональный прогноз. На устройстве хранятся последние 25 ответов с именами. Удалить их можно в разделе «Мои прогнозы».'])box.append(el('p',t))
+ for(const t of ['Выбери свой знак или знак друга. Напиши что-нибудь узнаваемое, например «Каждый год обещает не покупать новую ёлку. Их уже пять». Или выбери один из 24 сюжетов.','Для персонального прогноза мы передаём ИИ вопрос, знак, настроение, режим и выбранный сюжет. Имя из отдельного поля добавляется на устройстве. Детали вопроса могут попасть в ответ. Проверь карточку перед отправкой.','Первый гороскоп без вопроса в режиме «Хочу верить» уже написан для твоего знака. Если отключить персональный прогноз или связь прервётся, возьмём прогноз из колоды. На устройстве хранятся последние 25 ответов с именами. Удалить их можно в разделе «Мои прогнозы».'])box.append(el('p',t))
  box.append(btn('Всё понятно','gold',()=>modal.close()));openModal()
 }
 function persist(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{}}
@@ -133,7 +136,8 @@ function display(r,old=false){
  current=r;archived=old
  document.body.classList.add('readingNow')
  const i=artIndex(r),visual=art(i,'engraving');visual.id='visual';$('visual').replaceWith(visual)
- $('retopic').textContent='✦  '+scenes[i][0]+'  ✦'
+ $('retopic').textContent='✦  '+(i>=24?'Выбрать тему':artLabel(i))+'  ✦'
+ $('retopic').hidden=old&&i>=24
  $('retopic').title='Сменить тему'
  $('retopic').disabled=old
  $('origin').textContent=r.fallback?fallbackText(r.reason)+' · Прогноз по теме':''
@@ -152,26 +156,55 @@ function display(r,old=false){
  window.scrollTo(0,0)
 }
 let pending=null
-const stop=()=>{pending?.abort();pending=null;$('loading').close()}
+function stop(){
+ const request=pending
+ if(!request)return
+ pending=null
+ request.abort()
+ $('loading').close()
+}
+function reveal(sign,signal){
+ $('orbitSign').replaceChildren(art(24+sign))
+ $('orbitName').textContent=signs[sign]
+ const status=$('status')
+ status.textContent='Сверяемся со звёздами…'
+ $('loading').showModal()
+ const steps=[
+  [950,editions[sign][1]+' берёт слово…'],
+  [1900,'Собираем твой прогноз…'],
+  [5200,'Сатурн с Юпитером ещё договариваются…'],
+  [12500,'У звёзд есть что добавить…'],
+  [22000,'Чуть дольше обычного. Ждём ответ…']
+ ]
+ const timers=steps.map(([ms,line])=>setTimeout(()=>{status.textContent=line},ms))
+ const ready=new Promise(resolve=>{
+  timers.push(setTimeout(resolve,2850))
+  signal.addEventListener('abort',()=>{timers.forEach(clearTimeout);resolve()},{once:true})
+ })
+ return {ready,clear:()=>timers.forEach(clearTimeout)}
+}
 $('cancel').onclick=stop
 $('loading').oncancel=stop
 async function generate(fromDeck=false,again=false){
  if(pending)return
  
  const q=$('question').value.trim(),name=forFriend?$('friend').value.trim():''
- const bySign=!q&&fixed===null&&mode===0
- if(bySign&&!again&&!fromDeck&&!saved.some(r=>r.edition&&r.sign===sign&&!!r.forFriend===forFriend))return display({...edition(sign,mode,name),forFriend})
- const topic=fixed??(!q&&mode!==4?pick([15,16,19,17],current?.scene):null)
- const r={...forecast(sign,mode,q,'',saved,topic),name,forFriend}
- const angle=newAngle(saved)
- if(fromDeck||!$('ai').checked){if(fromDeck){r.fallback=true;r.reason=current.reason}return display(r)}
+ const bySign=!q&&fixed===null&&mode!==4
+ const first=bySign&&mode===0&&!again&&!fromDeck&&!saved.some(r=>r.edition&&r.sign===sign&&!!r.forFriend===forFriend)
+ const topic=fixed??(bySign?pick([15,16,19,17],current?.scene):null)
+ const baseReading=first?edition(sign,mode,name):forecast(sign,mode,q,'',saved,topic)
+ const r={...baseReading,name,forFriend,bySign}
+ if(fromDeck){r.fallback=true;r.reason=current.reason}
  const controller=new AbortController()
  pending=controller
- const timer=setTimeout(()=>controller.abort(),32500)
- $('status').textContent='✦ Сверяемся со звёздами…'
- const late=setTimeout(()=>{$('status').textContent='Сатурн с Юпитером ещё договариваются…'},4200)
- $('loading').showModal()
+ const intro=reveal(sign,controller.signal)
+ const cover=new Image()
+ cover.src=artURL(artIndex(r))
+ let timer
  try{
+  if(first||fromDeck||!$('ai').checked)return
+  timer=setTimeout(()=>controller.abort(),32500)
+  const angle=newAngle(saved)
   let question=q.replace(/\S+@\S+|https?:\/\/\S+|sk-[\w-]{10,}|\+?\d(?:[\s().-]*\d){9,}/gi,'…')
   if(name.length>1)question=question.replace(new RegExp(name.replace(/[.*+?^\x24{}()|[\]\\]/g,'\\$&'),'gi'),'…')
   const response=await fetch('https://stars-severenit-api.vercel.app/api/forecast',{
@@ -184,12 +217,15 @@ async function generate(fromDeck=false,again=false){
   const {scene,a,b,c,story}=data
   if(!Number.isInteger(scene)||!scenes[scene]||!Array.isArray(story)||story.length<2||![a,b,c,...story].every(t=>typeof t==='string'&&t.trim()))throw Error('offline')
   if(repeated(data,saved))throw Error('repeat')
-  Object.assign(r,{scene,a,b,c,story,angle:data.angle??angle,ai:true})
+  Object.assign(r,{scene:fixed??scene,a,b,c,story,angle:data.angle??angle,ai:true})
+  if(pending===controller&&artIndex(r)!==artIndex(baseReading)&&!bySign)cover.src=artURL(artIndex(r))
  }catch(err){
   r.reason=['day','minute','repeat'].includes(err.message)?err.message:'offline'
   r.fallback=true
  }finally{
-  clearTimeout(timer);clearTimeout(late)
+  clearTimeout(timer)
+  await intro.ready
+  intro.clear()
   if(pending===controller){pending=null;$('loading').close();display(r)}
  }
 }
@@ -214,11 +250,11 @@ function poster(r,img){
  function center(txt,font,y,color=cream,max=950){
   c.textAlign='center';c.font=font;c.fillStyle=color;c.fillText(txt,540,y,max)
  }
- c.save();c.beginPath();c.roundRect(138,82,804,804,[300,300,42,42]);c.clip()
- c.drawImage(img,Math.floor(i%2)*w+3,Math.floor(i%4/2)*h+3,w-6,h-6,138,82,804,804)
- c.restore();c.beginPath();c.roundRect(126,70,828,828,[312,312,51,51]);c.strokeStyle='#c9a66c';c.lineWidth=2;c.stroke()
+ c.save();c.beginPath();c.roundRect(138,82,804,804,[128,128,42,42]);c.clip()
+ c.drawImage(img,(i%2+.005)*w,(Math.floor(i%4/2)+.005)*h,w*.99,h*.99,138,82,804,804)
+ c.restore();c.beginPath();c.roundRect(126,70,828,828,[140,140,54,54]);c.strokeStyle='#c9a66c';c.lineWidth=2;c.stroke()
  center('✦','62px Georgia',91,gold)
- center([scenes[i][0],stamp(r)].join('   ·   '),'32px Arial',970,gold)
+ center([i<24?artLabel(i):'',stamp(r)].filter(Boolean).join('   ·   '),'32px Arial',970,gold)
  center(title(r),'italic 92px Georgia',1080,cream)
  function layout(size){
   let y=0,lines=[]

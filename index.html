@@ -47,7 +47,16 @@
 </main>
 <footer><span><svg><use href="#star"/></svg> Гороскоп для развлечения</span><button id="about2">Как это работает?</button></footer>
 </div>
-<dialog id="loading" aria-label="Готовим прогноз"><p id="status" role="status">✦ Сверяемся со звёздами…</p><button class="link" id="cancel">Отменить</button></dialog>
+<dialog id="loading" aria-label="Готовим прогноз">
+ <div class="orrery" aria-hidden="true">
+  <div class="orbit"><span>✦</span><span>✧</span></div>
+  <div class="orbit inner"><span>✦</span><span>✦</span></div>
+  <div id="orbitSign"></div>
+ </div>
+ <div id="orbitName"></div>
+ <p id="status" role="status" aria-atomic="true"></p>
+ <button class="link" id="cancel" type="button">Отменить</button>
+</dialog>
 <dialog id="modal" aria-labelledby="heading"><div class="top"><h3 id="heading"></h3><button aria-label="Закрыть" id="closeBtn"><svg><use href="#x"/></svg></button></div><div id="body"></div></dialog>
 <script src="oracle.js"></script><script src="app.js"></script>
 </body></html>
