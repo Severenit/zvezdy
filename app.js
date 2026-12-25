@@ -204,14 +204,16 @@ async function generate(){
   timer=setTimeout(()=>controller.abort(),32500)
   let question=q.replace(/\S+@\S+|https?:\/\/\S+|sk-[\w-]{10,}|\+?\d(?:[\s().-]*\d){9,}/gi,'…')
   if(name.length>1)question=question.replace(new RegExp(name.replace(/[.*+?^\x24{}()|[\]\\]/g,'\\$&'),'gi'),'…')
-  const angles=[]
+  const rejected=[]
   for(let attempt=0;attempt<2;attempt++){
    if(controller.signal.aborted||pending!==controller)return
-   const angle=newAngle([...angles,...saved])
+   const recent=[...rejected,...saved]
+   const angle=newAngle(recent)
+   const focus=bySign?freshChoice(Array.from({length:12},(_,i)=>i),recent.map(r=>r.focus)):undefined
    const response=await fetch('https://stars-severenit-api.vercel.app/api/forecast',{
     method:'POST',signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({question,sign,angle,mode:forFriend&&mode===0?6:mode,forFriend,scene:fixed})
+    body:JSON.stringify({question,sign,angle,focus,mode:forFriend&&mode===0?6:mode,forFriend,scene:fixed})
    })
    const data=await response.json()
    if(controller.signal.aborted||pending!==controller)throw Error('offline')
@@ -220,11 +222,11 @@ async function generate(){
    if(!Number.isInteger(scene)||!scenes[scene]||!Array.isArray(story)||story.length<2||![a,b,c,...story].every(t=>typeof t==='string'&&t.trim()))throw Error('offline')
    if(repeated(data,saved)){
     if(attempt)throw Error('repeat')
-    angles.push({angle:data.angle??angle,ai:true},{angle,ai:true})
+    rejected.push({angle:data.angle??angle,focus,ai:true},{angle,ai:true})
     $('status').textContent='Звёзды повторились. Спросим иначе…'
     continue
    }
-   Object.assign(r,{scene:fixed??scene,a,b,c,story,angle:data.angle??angle,ai:true})
+   Object.assign(r,{scene:fixed??scene,a,b,c,story,focus,angle:data.angle??angle,ai:true})
    if(!bySign&&artIndex(r)!==artIndex(baseReading))cover.src=artURL(artIndex(r))
    break
   }
