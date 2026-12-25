@@ -141,3 +141,22 @@ header{height:74px}main{padding-block:14px}h1{font-size:min(6.6vw,9.3vh)}
 footer{height:42px}.intro{margin:12px 0 16px}.row,#friendBox,.targets{margin-bottom:12px}
 #ask .gold{margin-top:12px}}
 @media(max-width:540px){.targets{margin-bottom:14px}.intro{margin:15px auto 20px}#pictureBtn{font-size:16px}.actions button{line-height:1.25}#origin{text-align:center}.under button{font-size:14px}.ai{text-align:left}.ai small{font-size:12px}.ai input{min-height:18px}#question{font-size:16px}}
+
+#examples{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+#examples button{font-size:14px;padding:6px 12px;color:var(--gold);line-height:1.35}
+#examples button:hover{background:#39314f}
+#hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+#text{font-size:clamp(19px,1.42vw,23px);line-height:1.43;overflow-wrap:anywhere}
+@media(min-width:901px) and (min-aspect-ratio:101/100){
+.plate{position:sticky;align-self:start;top:10vh;margin-top:36px}
+}
+@media(max-width:540px){
+#examples{gap:5px}
+#examples button{font-size:13px;padding:7px 9px}
+#question{height:110px;padding:12px 45px 12px 14px}
+#hint{font-size:12px}
+#home .intro{max-width:100%;margin-bottom:14px}
+#text{font-size:19px;line-height:1.44}
+.qtitle .fan{display:none}
+}
+@media(max-width:360px){#examples button{padding-inline:7px;font-size:12px}}
