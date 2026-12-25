@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090a21"><title>Звёзды одобряют · Гороскоп по желанию</title>
-<link rel="stylesheet" href="style.css"></head>
+<link rel="stylesheet" href="style.css?v=2"></head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
 <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0C13.3 9 15 10.7 24 12C15 13.3 13.3 15 12 24C10.7 15 9 13.3 0 12C9 10.7 10.7 9 12 0"/></symbol>
@@ -25,20 +25,20 @@
 <form id="ask">
 <div class="row"><div><label for="sign">Знак зодиака</label><button type="button" class="field" id="sign" aria-haspopup="dialog"></button></div><div><label for="tone">Настроение</label><button type="button" class="field" id="tone" aria-haspopup="dialog"></button></div></div>
 <div id="friendBox" hidden><label for="friend">Как зовут друга?</label><input id="friend" maxlength="24" placeholder="Например, Саша" autocomplete="off"></div>
-<label for="question">Что тебя волнует?</label>
-<div class="question"><textarea id="question" maxlength="280" placeholder="Я опять придумал стартап. Это знак?" rows="3"></textarea><button type="button" id="random" title="Случайный вопрос" aria-label="Случайный вопрос"><svg><use href="#dice"/></svg></button></div>
+<div class="qtitle"><label for="question">Что тебя волнует?</label><button type="button" class="galleryLink" id="browse" aria-haspopup="dialog"><span class="fan" aria-hidden="true"></span><span id="chosenTopic">20 сюжетов</span></button></div>
+<div class="question"><textarea id="question" maxlength="280" placeholder="Спроси звёзды или выбери сюжет" rows="3"></textarea><button type="button" id="random" title="Случайный вопрос" aria-label="Случайный вопрос"><svg><use href="#dice"/></svg></button></div>
 <button type="submit" class="gold"><svg><use href="#spark"/></svg>Получить прогноз</button>
 </form>
 </section>
 <section id="result" hidden aria-live="polite">
-<div id="stamp"></div><h2 id="who"></h2><article id="text"></article>
+<div class="plate"><div class="engraving" id="visual"></div><button id="retopic" class="pill" aria-haspopup="dialog"></button></div><div class="reading"><div id="stamp"></div><h2 id="who"></h2><article id="text"></article><div id="move"><span>Твой ход</span><p id="step"></p></div>
 <button class="gold" id="again"><svg><use href="#spark"/></svg>Погадать ещё</button>
 <div class="actions"><button id="flip" class="pill">А теперь без пиздежа</button><button id="pictureBtn" class="pill"><svg><use href="#picture"/></svg>Карточка</button></div>
-<button id="edit" class="link">Изменить вопрос</button>
+<button id="edit" class="link">Изменить вопрос</button></div>
 </section>
 </main>
 <footer><span><svg><use href="#star"/></svg> Шуточный гороскоп</span><button id="about2">Как это работает?</button></footer>
 </div>
 <dialog id="modal" aria-labelledby="heading"><div class="top"><h3 id="heading"></h3><button aria-label="Закрыть" id="closeBtn"><svg><use href="#x"/></svg></button></div><div id="body"></div></dialog>
-<script src="oracle.js"></script><script src="app.js"></script>
+<script src="oracle.js?v=2"></script><script src="app.js?v=2"></script>
 </body></html>
