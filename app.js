@@ -5,27 +5,20 @@ if(location.search)history.replaceState(history.state,'',location.pathname+locat
 try{saved=JSON.parse(localStorage.getItem(key)||'[]').slice(0,25)}catch{}
 const samples=scenes.map(s=>s[1])
 const habits=[
- 'Говорит «уже еду», а сам ещё в душе. Успеет к курантам?',
- 'Она каждый декабрь покупает платье для новогодней ночи и встречает Новый год в пижаме.',
- 'Он каждый раз обещает зайти на часок и утром помогает мыть посуду.',
- 'В третий раз откладывает запуск приложения из-за оттенка кнопки.',
- 'С июля зовёт всех на шашлыки. Уже декабрь. Уголь в багажнике.',
- 'Купил абонемент в зал. Третий месяц ходит мимо.',
- 'Она знает натальные карты всех бывших, а свой пароль от почты нет.',
- 'Второй год не разбирает ёлку. Говорит, осталось чуть-чуть подождать.',
- 'Скидывает в чат по 40 рилсов, но на вопрос «во сколько встречаемся?» не отвечает.',
- 'Попросила ничего ей не дарить и прислала 16 ссылок. Что её ждёт?',
- 'Он каждый раз говорит «буду без гарнира» и доедает мою картошку.'
+ 'Давно мечтает жить у моря. Получится ли в этом году?',
+ 'Всю жизнь заботится о других. Когда кто-нибудь позаботится о ней?',
+ 'Он уже пять лет делает свой проект по ночам. Когда тот выстрелит?',
+ 'Ей тяжело дался этот год. Чему она обрадуется весной?',
+ 'Друг годами работает без отпуска. Когда у него будет время на себя?',
+ 'Мечтает о своём доме с большой кухней. Когда будем праздновать новоселье?'
 ]
 const examples=[
- ['Про деньги','Год работаю за троих. Когда зарплата догадается, что нас трое?'],
- ['Про любовь','Переписываемся каждый день, но дальше мемов дело не идёт. Когда уже свидание?'],
- ['Про новый год','Хочу в новом году сменить работу, переехать к морю и наконец выспаться. С чего начнётся моя полоса удачи?']
+ ['Полоса удачи','Когда у моего знака откроется коридор удачи? Во что превратятся последние десять лет работы?'],
+ ['Про деньги','Годами работаю за троих. Когда я смогу больше зарабатывать и чаще бывать дома?'],
+ ['Про любовь','Когда в моей жизни появится человек, с которым мне не придётся гадать, любят ли меня?']
 ]
 const friendExamples=[
- ['Опаздывает','Пишет «уже выхожу», а сам ещё в душе. Успеет хотя бы к курантам?'],
- ['Вечно занят','Она даже на отдых уезжает с рабочим ноутбуком. Когда он наконец останется дома?'],
- ['Зовёт на шашлыки','С июля зовёт всех на шашлыки. Уже декабрь, уголь в багажнике. Когда соберёмся?']
+ ['Своя мечта',habits[0]],['Взаимность',habits[1]],['Своё дело',habits[2]]
 ]
 function suggest(value){
  const field=$('question')
@@ -55,7 +48,7 @@ function art(i,cls='mini'){
 function reflect(){
  const val=$('question').value
  const i=fixed??(val.trim()?detect(val,mode):null)
- $('chosenTopic').textContent=i===null?'24 сюжета':scenes[i][0]
+ $('chosenTopic').textContent=i===null?'24 темы':scenes[i][0]
  $('browse').querySelector('.fan').replaceChildren(...(i===null?[20,21,23]:[i]).map(j=>art(j)))
 }
 function chooseScene(i){
@@ -75,7 +68,7 @@ function browse(){
  button.setAttribute('aria-pressed',String((fixed??($('question').value?detect($('question').value,mode):null))===i))
  box.append(button)
  })
- const foot=el('div','','shuffle');foot.append(btn('По моему вопросу','link',()=>chooseScene(null)),btn('Случайный сюжет','link',()=>chooseScene(pick(scenes.map((_,i)=>i),fixed))))
+ const foot=el('div','','shuffle');foot.append(btn('По моему вопросу','link',()=>chooseScene(null)),btn('Случайная тема','link',()=>chooseScene(pick(scenes.map((_,i)=>i),fixed))))
  box.append(foot);openModal()
 }
 $('browse').onclick=$('retopic').onclick=browse
@@ -88,12 +81,12 @@ function update(){
  $('self').setAttribute('aria-pressed',String(!forFriend))
  $('pal').setAttribute('aria-pressed',String(forFriend))
  document.querySelector('label[for="sign"]').textContent=forFriend?'Знак друга':'Знак зодиака'
- document.querySelector('label[for="question"]').textContent=forFriend?'Какая у друга привычка?':'О чём спросим звёзды?'
+ document.querySelector('label[for="question"]').textContent=forFriend?'О чём мечтает друг?':'Чего тебе очень хочется?'
  $('go').lastChild.textContent=forFriend?'Погадать на друга':'Получить прогноз'
- $('question').placeholder=forFriend?'Например, вечно зовёт всех на шашлыки. Уже декабрь. Когда соберёмся?':'Например, год работаю за троих. Когда зарплата догадается, что нас трое?'
- document.querySelector('.intro').textContent=forFriend?'Опиши привычку друга и спроси, что его ждёт. Или выбери пример.':'Расскажи, что происходит и чего хочется. Или выбери пример под полем.'
+ $('question').placeholder=forFriend?'Например, она устала всё тянуть сама. Когда о ней тоже кто-нибудь позаботится?':'Например, я пять лет делаю свой проект по вечерам. Когда смогу жить на доход от него?'
+ document.querySelector('.intro').textContent=forFriend?'Подари близкому человеку гороскоп, в который ему захочется поверить.':'Да, мы тоже не верим в гороскопы. Но, блин, как же иногда хочется.'
  $('examples').replaceChildren(...(forFriend?friendExamples:examples).map(([label,value])=>btn(label,'pill',()=>suggest(value))))
- $('hint').textContent='Можно ничего не писать — получишь прогноз по знаку.'
+ $('hint').textContent='Можно оставить поле пустым и получить гороскоп по знаку.'
 }
 function show(title,cl=''){
  $('heading').textContent=title;box.className=cl;box.replaceChildren()
@@ -131,7 +124,7 @@ $('about').onclick=$('about2').onclick=()=>{
 }
 function persist(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{}}
 function title(r){return r.name||signs[r.sign]}
-function stamp(r){return [r.date,r.name?signs[r.sign]:'',r.fallback?'':r.whole&&!r.ai?'Из колоды':modes[r.mode]].filter(Boolean).join('   ·   ')}
+function stamp(r){return [r.date,r.name?signs[r.sign]:'',r.edition?'Гороскоп знака':r.fallback?'':r.whole&&!r.ai?'По теме':modes[r.mode]].filter(Boolean).join('   ·   ')}
 function fallbackText(reason){
  return ({day:'Лимит на сегодня исчерпан',minute:'Попробуй через минуту',repeat:'Звёзды повторились'})[reason]||'Личный прогноз не загрузился'
 }
@@ -141,9 +134,9 @@ function display(r,old=false){
  document.body.classList.add('readingNow')
  const i=artIndex(r),visual=art(i,'engraving');visual.id='visual';$('visual').replaceWith(visual)
  $('retopic').textContent='✦  '+scenes[i][0]+'  ✦'
- $('retopic').title='Сменить сюжет'
+ $('retopic').title='Сменить тему'
  $('retopic').disabled=old
- $('origin').textContent=r.fallback?fallbackText(r.reason)+' · История из колоды':''
+ $('origin').textContent=r.fallback?fallbackText(r.reason)+' · Прогноз по теме':''
  $('origin').hidden=!r.fallback
  $('retry').hidden=old||!r.fallback||['day','minute'].includes(r.reason)
  $('origin').className=r.fallback?'fallback':''
@@ -153,8 +146,8 @@ function display(r,old=false){
  $('stamp').textContent='✦  '+stamp(r);$('who').textContent=title(r)
  $('text').replaceChildren(...paragraphs(r).map(p=>el('p',p)))
  $('edit').textContent=old?'К новому вопросу':'Изменить вопрос'
- $('flip').textContent=r.mode===2?'А теперь с юмором':'А теперь без пиздежа'
- $('flip').hidden=old||!r.ai;$('again').textContent=old?'Новый прогноз':r.ai?'Погадать ещё':'Ещё из колоды'
+ $('flip').textContent=r.mode===2?'Хочу верить':'А теперь без пиздежа'
+ $('flip').hidden=old||(!r.ai&&!r.edition);$('again').textContent=old?'Новый прогноз':r.ai||r.edition?'Погадать ещё':'Другой прогноз'
  if(!old){saved.unshift(r);saved=saved.slice(0,25);persist()}
  window.scrollTo(0,0)
 }
@@ -162,10 +155,12 @@ let pending=null
 const stop=()=>{pending?.abort();pending=null;$('loading').close()}
 $('cancel').onclick=stop
 $('loading').oncancel=stop
-async function generate(fromDeck=false){
+async function generate(fromDeck=false,again=false){
  if(pending)return
  
  const q=$('question').value.trim(),name=forFriend?$('friend').value.trim():''
+ const bySign=!q&&fixed===null&&mode===0
+ if(bySign&&!again&&!fromDeck&&!saved.some(r=>r.edition&&r.sign===sign&&!!r.forFriend===forFriend))return display({...edition(sign,mode,name),forFriend})
  const topic=fixed??(!q&&mode!==4?pick([15,16,19,17],current?.scene):null)
  const r={...forecast(sign,mode,q,'',saved,topic),name,forFriend}
  const angle=newAngle(saved)
@@ -201,8 +196,8 @@ async function generate(fromDeck=false){
 function home(){document.body.classList.remove('readingNow');$('result').hidden=true;$('home').hidden=false;update();window.scrollTo(0,0)}
 $('brand').onclick=$('edit').onclick=home
 $('ask').onsubmit=e=>{e.preventDefault();generate()}
-$('retry').onclick=()=>generate()
-$('again').onclick=()=>archived?home():generate(current?.fallback===true)
+$('retry').onclick=()=>generate(false,true)
+$('again').onclick=()=>archived?home():generate(current?.fallback===true,true)
 $('flip').onclick=()=>{mode=mode===2?0:2;update();generate()}
 $('historyBtn').onclick=()=>{
  show('Мои прогнозы','stack')

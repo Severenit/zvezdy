@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090a21"><title>Звёзды одобряют · Гороскоп по желанию</title>
 <link rel="canonical" href="https://severenit.github.io/zvezdy/">
-<meta name="description" content="Напиши одну смешную привычку друга. Звёзды превратят её в личный гороскоп.">
+<meta name="description" content="Выбери свой знак или загадай желание. Узнай, когда у тебя откроется полоса удачи.">
 <meta property="og:title" content="Я тут спросил у звёзд про тебя…">
-<meta property="og:description" content="Погадай на друга по одной привычке и отправь ему карточку.">
+<meta property="og:description" content="Гороскоп, который захочется переслать тому, кто давно ждёт хороших новостей.">
 <link rel="stylesheet" href="style.css"></head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
@@ -25,16 +25,16 @@
 <main>
 <section id="home">
 <h1>Гороскоп<br><em>по желанию</em><svg><use href="#star"/></svg></h1>
-<p class="intro">Расскажи, что происходит и чего хочется. Можно просто выбрать тему.</p>
+<p class="intro">Да, мы тоже не верим в гороскопы. Но, блин, как же иногда хочется.</p>
 <form id="ask">
 <div class="targets"><button type="button" id="self" aria-pressed="true">Для себя</button><button type="button" id="pal" aria-pressed="false">Для друга</button></div>
 <div class="row"><div><label for="sign">Знак зодиака</label><button type="button" class="field" id="sign" aria-haspopup="dialog"></button></div><div><label for="tone">Настроение</label><button type="button" class="field" id="tone" aria-haspopup="dialog"></button></div></div>
 <div id="friendBox" hidden><label for="friend">Имя на карточке · по желанию</label><input id="friend" maxlength="24" placeholder="Например, Саша" autocomplete="off"></div>
-<div class="qtitle"><label for="question">О чём спросим звёзды?</label><button type="button" class="galleryLink" id="browse" aria-haspopup="dialog"><span class="fan" aria-hidden="true"></span><span id="chosenTopic">24 сюжета</span></button></div>
-<div class="question"><textarea id="question" aria-describedby="hint" maxlength="280" placeholder="Купил абонемент в зал. Третий месяц хожу мимо. Что дальше?" rows="3"></textarea><button type="button" id="random" title="Случайный вопрос" aria-label="Случайный вопрос"><svg><use href="#dice"/></svg></button></div>
+<div class="qtitle"><label for="question">Чего тебе очень хочется?</label><button type="button" class="galleryLink" id="browse" aria-haspopup="dialog"><span class="fan" aria-hidden="true"></span><span id="chosenTopic">24 темы</span></button></div>
+<div class="question"><textarea id="question" aria-describedby="hint" maxlength="280" placeholder="Например, когда моё любимое дело начнёт приносить деньги?" rows="3"></textarea><button type="button" id="random" title="Случайный вопрос" aria-label="Случайный вопрос"><svg><use href="#dice"/></svg></button></div>
 <div id="examples" role="group" aria-label="Подставить пример"></div>
 <p id="hint">Оставь поле пустым для общего прогноза по знаку.</p>
-<label class="ai"><input type="checkbox" id="ai" checked> <span>Персональный прогноз <small>Вопрос отправим ИИ. Не указывай имена и контакты.</small></span></label>
+<label class="ai"><input type="checkbox" id="ai" checked> <span>Персональный прогноз <small>Вопрос обработает ИИ. Не указывай имена и контакты.</small></span></label>
 <button id="go" type="submit" class="gold"><svg><use href="#spark"/></svg>Получить прогноз</button>
 </form>
 </section>
@@ -45,7 +45,7 @@
 <div class="under"><button id="edit" class="link">Изменить вопрос</button><button id="nextFriend" class="link">Погадать на друга</button></div></div>
 </section>
 </main>
-<footer><span><svg><use href="#star"/></svg> Шуточный гороскоп</span><button id="about2">Как это работает?</button></footer>
+<footer><span><svg><use href="#star"/></svg> Гороскоп для развлечения</span><button id="about2">Как это работает?</button></footer>
 </div>
 <dialog id="loading" aria-label="Готовим прогноз"><p id="status" role="status">✦ Сверяемся со звёздами…</p><button class="link" id="cancel">Отменить</button></dialog>
 <dialog id="modal" aria-labelledby="heading"><div class="top"><h3 id="heading"></h3><button aria-label="Закрыть" id="closeBtn"><svg><use href="#x"/></svg></button></div><div id="body"></div></dialog>
