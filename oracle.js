@@ -3,7 +3,7 @@ const dates=['21 мар – 19 апр','20 апр – 20 мая','21 мая – 
 const modes=['Хочу верить','Обними меня','Без пиздежа','Можно выдохнуть','Всё про любовь','Ретроградный','Для друга']
 const hints=['Узнать, когда начнётся моя полоса удачи','Побольше тепла и нежности','Как сказал бы близкий друг','Узнать, что поможет снять груз с плеч','Что готовит Венера','Что сдвинется после долгого ожидания','Гороскоп для близкого человека']
 const glyphs=['☼','♡','ϟ','☽','♥','☿','☆']
-function pick(a,prev){const pool=a.filter(s=>s!==prev);return pool[Math.floor(Math.random()*pool.length)]||a[0]}
+function pick(a,prev){const pool=a.filter(s=>s!==prev);return pool[Math.floor(Math.random()*pool.length)]??a[0]}
 const scenes=[
  ['Стартап','Когда моё дело позволит уйти с основной работы?',/стартап|проект|бизнес|продукт|приложени|сервис|запущу|запуск|запуст|иде[яюи]|кодить|mvp|релиз|сайт|свое дело|предприним|фриланс|инвестор|программист|пет.проект|фаундер/],
  ['Работа','Когда я смогу расти в профессии и всё-таки видеть семью по вечерам?',/работ|увол|коллег|шеф|началь|офис|созвон|дедлайн|карьер|команд[ауые]|задач|митинг|собесед|резюме|клиент|ваканс|босс|выгорел на работе/],
@@ -578,5 +578,10 @@ function overlap(first,second){
 }
 function repeated(next,prior){
  const text=next.story.join(' ')
- return prior.slice(0,12).some(r=>r.ai&&(normal(r.c)===normal(next.c)||overlap(text,(r.story||[r.a,r.b]).join(' '))))
+ const sameLine=(a,b)=>a&&b&&(normal(a)===normal(b)||(a.length>=45&&b.length>=45&&overlap(a,b)))
+ return prior.slice(0,25).some(r=>{
+  const old=r.story||[r.a,r.b]
+  return sameLine(next.c,r.c)||sameLine(next.b,r.b)||overlap(text,old.join(' '))||
+   next.story.some(line=>old.some(other=>sameLine(line,other)))
+ })
 }

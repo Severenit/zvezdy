@@ -88,7 +88,7 @@ function update(){
  $('question').placeholder=forFriend?'Например, она устала всё тянуть сама. Когда о ней тоже кто-нибудь позаботится?':'Например, я пять лет делаю свой проект по вечерам. Когда смогу жить на доход от него?'
  document.querySelector('.intro').textContent=forFriend?'Подари близкому человеку гороскоп, в который ему захочется поверить.':'Да, мы тоже не верим в гороскопы. Но, блин, как же иногда хочется.'
  $('examples').replaceChildren(...(forFriend?friendExamples:examples).map(([label,value])=>btn(label,'pill',()=>suggest(value))))
- $('hint').textContent='Можно оставить поле пустым и получить гороскоп по знаку.'
+ $('hint').textContent=forFriend?'Добавь деталь, по которой друг узнает себя. Можно оставить поле пустым.':'Для личного прогноза добавь одну деталь о себе. Без вопроса получишь гороскоп по знаку.'
 }
 function show(title,cl=''){
  $('heading').textContent=title;box.className=cl;box.replaceChildren()
@@ -122,12 +122,12 @@ $('sign').onclick=()=>picker(true);$('tone').onclick=()=>picker(false)
 $('random').onclick=()=>{fixed=null;$('question').value=pick(forFriend?habits:samples,$('question').value);reflect();$('question').focus()}
 $('about').onclick=$('about2').onclick=()=>{
  show('Как это работает?')
- for(const t of ['Выбери свой знак или знак друга. Напиши что-нибудь узнаваемое, например «Каждый год обещает не покупать новую ёлку. Их уже пять». Или выбери один из 24 сюжетов.','Для персонального прогноза мы передаём ИИ вопрос, знак, настроение, режим и выбранный сюжет. Имя из отдельного поля добавляется на устройстве. Детали вопроса могут попасть в ответ. Проверь карточку перед отправкой.','Первый гороскоп без вопроса в режиме «Хочу верить» уже написан для твоего знака. Если отключить персональный прогноз или связь прервётся, возьмём прогноз из колоды. На устройстве хранятся последние 25 ответов с именами. Удалить их можно в разделе «Мои прогнозы».'])box.append(el('p',t))
+ for(const t of ['Выбери свой знак или знак друга. Напиши что-нибудь узнаваемое, например «Каждый год обещает не покупать новую ёлку. Их уже пять». Или выбери один из 24 сюжетов.','Для персонального прогноза мы передаём ИИ вопрос, знак, настроение, режим и выбранный сюжет. Имя из отдельного поля добавляется на устройстве. Детали вопроса могут попасть в ответ. Проверь карточку перед отправкой.','С включённым персональным прогнозом каждый раз запрашиваем новый текст, даже без вопроса. Проверяем повторы на устройстве. Если отключить эту опцию, закончится лимит или прервётся связь, возьмём готовый прогноз из колоды. В ней сюжеты могут повторяться. На устройстве хранятся последние 25 ответов с именами. Удалить их можно в разделе «Мои прогнозы».'])box.append(el('p',t))
  box.append(btn('Всё понятно','gold',()=>modal.close()));openModal()
 }
 function persist(){try{localStorage.setItem(key,JSON.stringify(saved))}catch{}}
 function title(r){return r.name||signs[r.sign]}
-function stamp(r){return [r.date,r.name?signs[r.sign]:'',r.edition?'Гороскоп знака':r.fallback?'':r.whole&&!r.ai?'По теме':modes[r.mode]].filter(Boolean).join('   ·   ')}
+function stamp(r){return [r.date,r.name?signs[r.sign]:'',r.edition?'Гороскоп знака':r.fallback?'':r.whole&&!r.ai?'Из колоды':modes[r.mode]].filter(Boolean).join('   ·   ')}
 function fallbackText(reason){
  return ({day:'Лимит на сегодня исчерпан',minute:'Попробуй через минуту',repeat:'Звёзды повторились'})[reason]||'Личный прогноз не загрузился'
 }
@@ -140,7 +140,7 @@ function display(r,old=false){
  $('retopic').hidden=old&&i>=24
  $('retopic').title='Сменить тему'
  $('retopic').disabled=old
- $('origin').textContent=r.fallback?fallbackText(r.reason)+' · Прогноз по теме':''
+ $('origin').textContent=r.fallback?fallbackText(r.reason)+' · Прогноз из колоды':''
  $('origin').hidden=!r.fallback
  $('retry').hidden=old||!r.fallback||['day','minute'].includes(r.reason)
  $('origin').className=r.fallback?'fallback':''
@@ -151,7 +151,7 @@ function display(r,old=false){
  $('text').replaceChildren(...paragraphs(r).map(p=>el('p',p)))
  $('edit').textContent=old?'К новому вопросу':'Изменить вопрос'
  $('flip').textContent=r.mode===2?'Хочу верить':'А теперь без пиздежа'
- $('flip').hidden=old||(!r.ai&&!r.edition);$('again').textContent=old?'Новый прогноз':r.ai||r.edition?'Погадать ещё':'Другой прогноз'
+ $('flip').hidden=old||(!r.ai&&!r.edition);$('again').textContent=old?'Новый прогноз':r.ai||r.edition||r.fallback?'Погадать ещё':'Другой прогноз'
  if(!old){saved.unshift(r);saved=saved.slice(0,25);persist()}
  window.scrollTo(0,0)
 }
@@ -185,16 +185,14 @@ function reveal(sign,signal){
 }
 $('cancel').onclick=stop
 $('loading').oncancel=stop
-async function generate(fromDeck=false,again=false){
+async function generate(){
  if(pending)return
  
  const q=$('question').value.trim(),name=forFriend?$('friend').value.trim():''
  const bySign=!q&&fixed===null&&mode!==4
- const first=bySign&&mode===0&&!again&&!fromDeck&&!saved.some(r=>r.edition&&r.sign===sign&&!!r.forFriend===forFriend)
- const topic=fixed??(bySign?pick([15,16,19,17],current?.scene):null)
- const baseReading=first?edition(sign,mode,name):forecast(sign,mode,q,'',saved,topic)
+ const topic=fixed??(bySign?freshChoice([15,16,19,17],saved.filter(r=>r.bySign&&!r.ai).map(r=>r.scene)):null)
+ const baseReading=forecast(sign,mode,q,'',saved,topic)
  const r={...baseReading,name,forFriend,bySign}
- if(fromDeck){r.fallback=true;r.reason=current.reason}
  const controller=new AbortController()
  pending=controller
  const intro=reveal(sign,controller.signal)
@@ -202,23 +200,34 @@ async function generate(fromDeck=false,again=false){
  cover.src=artURL(artIndex(r))
  let timer
  try{
-  if(first||fromDeck||!$('ai').checked)return
+  if(!$('ai').checked)return
   timer=setTimeout(()=>controller.abort(),32500)
-  const angle=newAngle(saved)
   let question=q.replace(/\S+@\S+|https?:\/\/\S+|sk-[\w-]{10,}|\+?\d(?:[\s().-]*\d){9,}/gi,'…')
   if(name.length>1)question=question.replace(new RegExp(name.replace(/[.*+?^\x24{}()|[\]\\]/g,'\\$&'),'gi'),'…')
-  const response=await fetch('https://stars-severenit-api.vercel.app/api/forecast',{
-   method:'POST',signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({question,sign,angle,mode:forFriend&&mode===0?6:mode,forFriend,scene:fixed})
-  })
-  const data=await response.json()
-  if(!response.ok)throw Error(data.error||'offline')
-  const {scene,a,b,c,story}=data
-  if(!Number.isInteger(scene)||!scenes[scene]||!Array.isArray(story)||story.length<2||![a,b,c,...story].every(t=>typeof t==='string'&&t.trim()))throw Error('offline')
-  if(repeated(data,saved))throw Error('repeat')
-  Object.assign(r,{scene:fixed??scene,a,b,c,story,angle:data.angle??angle,ai:true})
-  if(pending===controller&&artIndex(r)!==artIndex(baseReading)&&!bySign)cover.src=artURL(artIndex(r))
+  const angles=[]
+  for(let attempt=0;attempt<2;attempt++){
+   if(controller.signal.aborted||pending!==controller)return
+   const angle=newAngle([...angles,...saved])
+   const response=await fetch('https://stars-severenit-api.vercel.app/api/forecast',{
+    method:'POST',signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({question,sign,angle,mode:forFriend&&mode===0?6:mode,forFriend,scene:fixed})
+   })
+   const data=await response.json()
+   if(controller.signal.aborted||pending!==controller)throw Error('offline')
+   if(!response.ok)throw Error(data.error||'offline')
+   const {scene,a,b,c,story}=data
+   if(!Number.isInteger(scene)||!scenes[scene]||!Array.isArray(story)||story.length<2||![a,b,c,...story].every(t=>typeof t==='string'&&t.trim()))throw Error('offline')
+   if(repeated(data,saved)){
+    if(attempt)throw Error('repeat')
+    angles.push({angle:data.angle??angle,ai:true},{angle,ai:true})
+    $('status').textContent='Звёзды повторились. Спросим иначе…'
+    continue
+   }
+   Object.assign(r,{scene:fixed??scene,a,b,c,story,angle:data.angle??angle,ai:true})
+   if(!bySign&&artIndex(r)!==artIndex(baseReading))cover.src=artURL(artIndex(r))
+   break
+  }
  }catch(err){
   r.reason=['day','minute','repeat'].includes(err.message)?err.message:'offline'
   r.fallback=true
@@ -232,8 +241,8 @@ async function generate(fromDeck=false,again=false){
 function home(){document.body.classList.remove('readingNow');$('result').hidden=true;$('home').hidden=false;update();window.scrollTo(0,0)}
 $('brand').onclick=$('edit').onclick=home
 $('ask').onsubmit=e=>{e.preventDefault();generate()}
-$('retry').onclick=()=>generate(false,true)
-$('again').onclick=()=>archived?home():generate(current?.fallback===true,true)
+$('retry').onclick=()=>generate()
+$('again').onclick=()=>archived?home():generate()
 $('flip').onclick=()=>{mode=mode===2?0:2;update();generate()}
 $('historyBtn').onclick=()=>{
  show('Мои прогнозы','stack')
