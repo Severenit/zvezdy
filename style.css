@@ -120,3 +120,24 @@ body.readingNow{background:radial-gradient(ellipse at 74% 44%,#242343 0,#10102b 
 }
 @media(max-width:385px){.fan .mini:nth-child(3){display:none}#chosenTopic{font-size:13px}.tile{font-size:13px}.galleryLink{gap:5px}}
 @media(max-width:340px){.fan{display:none}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.targets{display:flex;width:100%;padding:4px;gap:4px;border:1px solid var(--line);border-radius:16px;background:#0a09238c;margin:0 0 16px}
+.targets button{flex:1;min-height:38px;border-radius:12px;color:var(--muted)}
+.targets [aria-pressed=true]{color:var(--gold);background:#38314d;box-shadow:0 1px 5px #09091c55}
+.ai{display:flex;align-items:flex-start;gap:9px;margin:14px 0 0;cursor:pointer;width:fit-content}
+.ai input{padding:0;accent-color:var(--gold);width:18px;height:18px;margin:1px 0;flex:none}
+.ai small,#origin{display:block;color:var(--muted);font-size:13px;line-height:1.4}
+#origin{margin-top:13px}#origin.fallback{color:var(--gold)}
+.under{display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:8px}.under .link{margin:15px 0 0}
+#nextFriend{color:var(--gold)}
+#loading{text-align:center;width:min(390px,90vw);padding:30px}
+#status{font:23px/1.3 var(--serif);color:var(--gold);margin:0}
+#body .telegram{margin-top:12px;width:100%;min-height:48px;color:var(--cream)}
+#body .send{width:100%;margin-top:12px}
+#question::placeholder{color:#c3bdd5}
+#body .note{font-size:13px;text-align:center;margin:10px auto 0;color:var(--muted)}
+@media(max-height:860px) and (min-width:901px){
+header{height:74px}main{padding-block:14px}h1{font-size:min(6.6vw,9.3vh)}
+footer{height:42px}.intro{margin:12px 0 16px}.row,#friendBox,.targets{margin-bottom:12px}
+#ask .gold{margin-top:12px}}
+@media(max-width:540px){.targets{margin-bottom:14px}.intro{margin:15px auto 20px}#pictureBtn{font-size:16px}.actions button{line-height:1.25}#origin{text-align:center}.under button{font-size:14px}.ai{text-align:left}.ai small{font-size:12px}.ai input{min-height:18px}#question{font-size:16px}}
