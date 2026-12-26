@@ -261,12 +261,12 @@ function poster(r,img){
  function center(txt,font,y,color=cream,max=950){
   c.textAlign='center';c.font=font;c.fillStyle=color;c.fillText(txt,540,y,max)
  }
- c.save();c.beginPath();c.roundRect(138,82,804,804,[128,128,42,42]);c.clip()
- c.drawImage(img,(i%2+.005)*w,(Math.floor(i%4/2)+.005)*h,w*.99,h*.99,138,82,804,804)
- c.restore();c.beginPath();c.roundRect(126,70,828,828,[140,140,54,54]);c.strokeStyle='#c9a66c';c.lineWidth=2;c.stroke()
- center('✦','62px Georgia',91,gold)
- center([i<24?artLabel(i):'',stamp(r)].filter(Boolean).join('   ·   '),'32px Arial',970,gold)
- center(title(r),'italic 92px Georgia',1080,cream)
+ c.save();c.beginPath();c.roundRect(200,180,680,680,[104,104,36,36]);c.clip()
+ c.drawImage(img,(i%2+.005)*w,(Math.floor(i%4/2)+.005)*h,w*.99,h*.99,200,180,680,680)
+ c.restore();c.beginPath();c.roundRect(188,168,704,704,[116,116,48,48]);c.strokeStyle='#c9a66c';c.lineWidth=2;c.stroke()
+ center('✦','62px Georgia',189,gold)
+ center([i<24?artLabel(i):'',stamp(r)].filter(Boolean).join('   ·   '),'32px Arial',941,gold)
+ center(title(r),'italic 86px Georgia',1030,cream)
  function layout(size){
   let y=0,lines=[]
   for(const [j,p] of [r.a,r.b,r.c].entries()){
@@ -280,47 +280,112 @@ function poster(r,img){
   return lines
  }
  let size=55,lines=layout(size)
- while(lines.at(-1).y>567&&size>24)lines=layout(--size)
- const y0=1437-lines.at(-1).y/2
+ while(lines.at(-1).y>448&&size>24)lines=layout(--size)
+ const y0=1315-lines.at(-1).y/2
  for(let l of lines)center(l.line,l.font,y0+l.y,l.j===2?gold:cream)
- center('✦    Звёзды одобряют    ✦','38px Georgia',1810,gold)
- center('severenit.github.io/zvezdy','28px Arial',1860,'#c8c0da')
+ center('Зар Захаров   ·   TG @zarzakharov','34px Arial',1640,gold)
+ center('severenit.github.io/zvezdy','30px Arial',1690,'#c8c0da')
  return can
+}
+function shareFile(blob,filename,label){
+ if(!navigator.share||!navigator.canShare||typeof File!=='function')return null
+ const data={files:[new File([blob],filename,{type:blob.type})]}
+ try{if(!navigator.canShare(data))return null}catch{return null}
+ return btn(label,'pill send',async e=>{
+  const button=e.currentTarget
+  try{await navigator.share(data)}
+  catch(err){if(err.name!=='AbortError')button.textContent='Скачай файл и отправь вручную'}
+ })
+}
+function download(blob,filename,label,cls){
+ const url=URL.createObjectURL(blob),link=el('a',label,cls)
+ link.href=url;link.download=filename
+ modal.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(url),20000),{once:true})
+ return link
+}
+function copyButton(label,value){
+ return btn(label,'link',async e=>{
+  const button=e.currentTarget
+  try{
+   await navigator.clipboard.writeText(value)
+   button.textContent='Скопировано'
+   setTimeout(()=>button.textContent=label,1800)
+  }catch{
+   const field=el('textarea')
+   field.value=value;field.readOnly=true;button.replaceWith(field);field.select()
+  }
+ })
+}
+function storyExport(can,filename,note){
+ const make=btn('✦  Сторис с музыкой · 12 сек','gold save',async()=>{
+  make.disabled=true
+  make.textContent='Собираем видео…'
+  const controller=new AbortController()
+  const cancel=()=>controller.abort()
+  modal.addEventListener('close',cancel,{once:true})
+  const timeout=setTimeout(()=>{cancel();make.disabled=false;make.textContent='Собрать видео ещё раз';note.textContent='Слишком долгая сборка. Сохрани PNG или попробуй ещё раз.'},60000)
+  try{
+   const {makeStory}=await import('./story.js')
+   const blob=await makeStory(can,controller.signal,n=>make.textContent='Собираем видео · '+n+'%')
+   if(!modal.open||!can.isConnected)return
+   controller.signal.throwIfAborted()
+   const save=download(blob,filename,'Скачать MP4','gold save')
+   const share=shareFile(blob,filename,'Поделиться видео')
+   const video=el('video')
+   video.controls=true;video.playsInline=true;video.preload='metadata'
+   video.src=save.href;video.poster=can.toDataURL('image/jpeg',.88)
+   video.setAttribute('aria-label','Прогноз с музыкой')
+   modal.addEventListener('close',()=>{video.pause();video.removeAttribute('src');video.load()},{once:true})
+   can.replaceWith(video)
+   note.textContent='Послушай и сохрани ролик. В сторис добавь ссылку на гадание и отметку @zarzakharov.'
+   make.replaceWith(...(share?[share,save]:[save]))
+   modal.scrollTop=0
+  }catch(err){
+   if(!modal.open||!can.isConnected)return
+   if(err.message==='codec'){
+    make.remove()
+    note.textContent='Здесь недоступна сборка MP4. Сохрани картинку и добавь музыку в редакторе сторис.'
+   }else{
+    make.textContent='Собрать видео ещё раз'
+    note.textContent='Видео не собралось. Попробуй ещё раз или скачай картинку.'
+   }
+  }finally{
+   make.disabled=false
+   clearTimeout(timeout)
+   modal.removeEventListener('close',cancel)
+  }
+ })
+ return make
 }
 async function card(){
  const r=current,img=new Image();img.src=artURL(artIndex(r))
- show('Карточка прогноза');box.append(el('p','Проявляем звёзды…'));openModal()
+ show('Поделиться прогнозом','sharing');box.append(el('p','Проявляем звёзды…'));openModal()
  const linkTo='https://severenit.github.io/zvezdy/#friend'
  const message=[r.name?r.name+' · '+signs[r.sign]:title(r),...paragraphs(r),'✦ Теперь твоя очередь. Погадай на меня 👇'].join('\n\n')
  const txt=message+'\n'+linkTo
  const telegram=btn('Весь прогноз в Telegram','pill telegram',()=>{
   window.open('https://t.me/share/url?url='+encodeURIComponent(linkTo)+'&text='+encodeURIComponent(message),'_blank','noopener,noreferrer')
  })
- const copy=btn('Скопировать весь прогноз','link',async()=>{
-  try{await navigator.clipboard.writeText(txt);copy.textContent='Скопировано'}
-  catch{let field=el('textarea');field.value=txt;field.style.height='160px';copy.replaceWith(field);field.focus();field.select()}
- })
+ const copy=copyButton('Скопировать весь прогноз',txt)
  try{
   await img.decode()
-  if(!modal.open||r!==current||$('heading').textContent!=='Карточка прогноза')return
+  if(!modal.open||r!==current||$('heading').textContent!=='Поделиться прогнозом')return
   const can=poster(r,img)
   const blob=await new Promise(resolve=>can.toBlob(resolve,'image/png'))
   if(!blob)throw Error('PNG')
-  if(!modal.open||r!==current||$('heading').textContent!=='Карточка прогноза')return
-  const url=URL.createObjectURL(blob),link=el('a','Скачать PNG','gold save')
-  link.download='zvezdy-'+(artIndex(r)+1)+'.png';link.href=url
-  modal.addEventListener('close',()=>setTimeout(()=>URL.revokeObjectURL(url),20000),{once:true})
-  box.replaceChildren(can,el('p','В Telegram откроется текст прогноза со ссылкой на игру.','note'))
-  if(navigator.share&&navigator.canShare&&typeof File==='function'){
-   const data={files:[new File([blob],link.download,{type:'image/png'})]}
-   if(navigator.canShare(data))box.append(btn('Поделиться карточкой','pill send',async e=>{
-    const button=e.currentTarget
-    try{await navigator.share(data)}catch(err){if(err.name!=='AbortError')button.textContent='Скачай PNG и отправь вручную'}
-   }))
-  }
-  box.append(link,telegram,copy)
+  if(!modal.open||r!==current||$('heading').textContent!=='Поделиться прогнозом')return
+  const filename='zvezdy-'+(artIndex(r)+1)
+  const link=download(blob,filename+'.png','Скачать PNG','pill')
+  const share=shareFile(blob,filename+'.png','Поделиться PNG')
+  const images=el('div','','shareRow')
+  images.append(...(share?[link,share]:[link]))
+  const note=el('p','Вертикальная карточка для сторис. Можно добавить музыку и сохранить видео.','note')
+  note.setAttribute('role','status')
+  const extras=el('div','','shareRow')
+  extras.append(copyButton('Скопировать ссылку','https://severenit.github.io/zvezdy/'),copyButton('Скопировать @zarzakharov','@zarzakharov'))
+  box.replaceChildren(can,note,storyExport(can,filename+'.mp4',note),images,telegram,extras,copy)
  }catch{
-  if($('heading').textContent==='Карточка прогноза')box.replaceChildren(el('p','Не удалось загрузить иллюстрацию. Проверь соединение или скопируй текст.'),btn('Повторить','pill',()=>{modal.close();card()}),telegram,copy)
+  if($('heading').textContent==='Поделиться прогнозом')box.replaceChildren(el('p','Не удалось загрузить иллюстрацию. Проверь соединение или скопируй текст.'),btn('Повторить','pill',()=>{modal.close();card()}),telegram,copy)
  }
 }
 $('pictureBtn').onclick=card

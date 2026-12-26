@@ -182,3 +182,14 @@ footer{height:42px}.intro{margin:12px 0 16px}.row,#friendBox,.targets{margin-bot
 #origin.fallback{margin:0 0 12px;color:#e8c585}
 #retry{margin-bottom:20px;border-color:#e8c58580}
 @media(max-width:900px){#retry{margin-inline:auto}}
+
+#body.sharing canvas,#body.sharing video{display:block;width:min(100%,22svh);height:auto;max-height:40svh;aspect-ratio:9/16;margin:0 auto;border-radius:12px;background:#090b21}
+#body.sharing .pill,#body.sharing .save{min-height:44px;margin:9px auto 0;width:100%;padding:10px 6px}
+#body.sharing .save:disabled{opacity:.8;cursor:progress}
+#body.sharing .send:not(.shareRow *){border-color:var(--gold);color:var(--gold)}
+.shareRow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.shareRow .pill{flex:1;min-width:120px;font-size:14px}
+#body.sharing .link{margin:12px auto 0;font-size:13px}
+#body.sharing .note{max-width:355px;text-wrap:balance}
+#modal:has(.sharing) .top{margin-bottom:14px}
+#modal:has(.sharing) h3{font-size:clamp(20px,5vw,27px)}
